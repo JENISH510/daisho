@@ -54,6 +54,21 @@ output	reg				err_skp_unexpected
 // push the last word of the packet onto the following cycle where ACTIVE
 // is asserted again.
 
+	reg		[31:0]	coll_data;
+	reg		[3:0]	coll_datak;
+	reg				coll_active;
+	reg		[1:0]	coll_valid;
+
+	reg		[31:0]	next_data;
+	reg		[3:0]	next_datak;
+	reg				next_active;
+
+	reg		[31:0]	ds_delay;
+	reg		[31:0]	ds_last;
+	reg		[2:0]	ds_align;
+	reg		[2:0]	scr_defer;
+	wire	[31:0]	ds_out_swap;
+	wire	[31:0]	ds_out;
 
 	// indicates presence of SKP at any symbol position
 	wire	[3:0]	skip	= {	(raw_data[31:24] == 8'h3C) & raw_datak[3], (raw_data[23:16] == 8'h3C) & raw_datak[2], 
@@ -71,6 +86,11 @@ output	reg				err_skp_unexpected
 	reg		[3:0]	skr_datak; 
 	reg		[2:0]	skr_num; 
 	reg		[1:0]	skr_valid;
+
+	reg		[5:0]	acc_status;
+	reg		[63:0]	acc_data;
+	reg		[7:0]	acc_datak;
+	reg		[2:0]	acc_depth;
 
 always @(posedge local_clk) begin
 	
@@ -131,12 +151,6 @@ end
 // accumulate these fragments and then squeeze them out
 // 32bits at a time.
 
-	reg		[5:0]	acc_status;
-	reg		[63:0]	acc_data;
-	reg		[7:0]	acc_datak; 
-	
-	reg		[2:0]	acc_depth; 
-	
 always @(posedge local_clk) begin
 
 	// take in either 8, 16, 24, or 32 bits of data from the prior stage
@@ -196,14 +210,6 @@ end
 // handle descrambling LFSR, resetting upon COM with
 // proper symbol alignment.
 
-	reg		[31:0]	coll_data ;
-	reg		[3:0]	coll_datak;
-	reg				coll_active;
-	reg		[1:0]	coll_valid;
-	
-	reg		[2:0]	ds_align;
-	reg		[2:0]	scr_defer;
-	
 always @(posedge local_clk) begin
 	
 	if(scr_defer < 3) scr_defer <= scr_defer + 1'b1;
@@ -256,10 +262,6 @@ end
 // step 4.
 // pipeline data to relax timing
 
-	reg		[31:0]	next_data;
-	reg		[3:0]	next_datak;
-	reg				next_active;
-
 always @(posedge local_clk) begin
 	proc_data <= next_data;
 	proc_datak <= next_datak;
@@ -269,12 +271,9 @@ end
 //
 // data de-scrambling for RX
 //
-	reg		[31:0]	ds_delay;
-	reg		[31:0]	ds_last;
 	wire			ds_suppress = |comma || (scr_defer < 3);
 	wire			ds_enable = enable && !ds_suppress;
-	wire	[31:0]	ds_out_swap;
-	wire	[31:0]	ds_out = ds_enable ? 
+	assign ds_out = ds_enable ?
 							{ds_out_swap[7:0], ds_out_swap[15:8], ds_out_swap[23:16], ds_out_swap[31:24]} 
 							: 0;
 usb3_lfsr iu3srx(

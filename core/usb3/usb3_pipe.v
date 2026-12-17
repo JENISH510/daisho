@@ -83,6 +83,35 @@ output  wire [5:0]      dbg_state
 
 `include "usb3_const.vh"
 
+	reg				phy_tx_elecidle_local;
+	reg				phy_tx_detrx_lpbk_local;
+	reg				local_tx_active;
+	reg				local_tx_skp_inhibit;
+	reg				local_tx_skp_defer;
+	reg				scr_mux;
+	reg		[3:0]	local_tx_datak;
+	reg		[31:0]	local_tx_data;
+	wire	[3:0]	proc_datak /* synthesis keep */;
+	wire	[31:0]	proc_data /* synthesis keep */;
+	wire			proc_active /* synthesis keep */;
+	wire	[3:0]	send_datak /* synthesis keep */;
+	wire	[31:0]	send_data /* synthesis keep */;
+	wire	[31:0]	pipe_tx_data = send_data;
+	wire	[3:0]	pipe_tx_datak = send_datak;
+	wire	[31:0]	pipe_tx_data_swap = {pipe_tx_data[7:0], pipe_tx_data[15:8],
+											pipe_tx_data[23:16], pipe_tx_data[31:24]};
+	wire	[3:0]	pipe_tx_datak_swap = {pipe_tx_datak[0], pipe_tx_datak[1],
+											pipe_tx_datak[2], pipe_tx_datak[3]};
+	wire	[1:0]	pipe_rx_valid = phy_pipe_rx_valid;
+	wire	[5:0]	pipe_rx_status = phy_rx_status;
+	wire	[1:0]	pipe_phy_status = phy_phy_status;
+	wire	[3:0]	pipe_rx_datak_swap = phy_pipe_rx_datak;
+	wire	[31:0]	pipe_rx_data_swap = phy_pipe_rx_data;
+	wire	[3:0]	pipe_rx_datak = {pipe_rx_datak_swap[0], pipe_rx_datak_swap[1],
+										pipe_rx_datak_swap[2], pipe_rx_datak_swap[3]};
+	wire	[31:0]	pipe_rx_data = {pipe_rx_data_swap[7:0], pipe_rx_data_swap[15:8],
+										pipe_rx_data_swap[23:16], pipe_rx_data_swap[31:24]};
+
 	// mux these phy signals with both local PIPE and external LTSSM control
 	//
 	assign phy_tx_elecidle = phy_tx_elecidle_local & ltssm_tx_elecidle;
@@ -147,9 +176,6 @@ parameter	[5:0]	PD_RESET			= 6'd0,
 					PD_1				= 6'd3,
 					PD_2				= 6'd4,
 					PD_3				= 6'd5;
-
-	reg				phy_tx_elecidle_local;
-	reg				phy_tx_detrx_lpbk_local;
 
 	reg		[20:0]	rxdet_timeout;
 	reg		[15:0]	train_count;
@@ -794,9 +820,6 @@ end
 //
 // RX descramble and filtering
 //
-	wire	[3:0]	proc_datak  /* synthesis keep */;
-	wire	[31:0]	proc_data /* synthesis keep */;
-	wire			proc_active /* synthesis keep */;
 usb3_descramble iu3rds (
 	.local_clk		( local_clk ),
 	.reset_n		( reset_n ),
@@ -817,17 +840,6 @@ usb3_descramble iu3rds (
 //
 // TX scramble and padding
 //
-	wire	[3:0]	send_datak  /* synthesis keep */;
-	wire	[31:0]	send_data /* synthesis keep */;
-
-	reg		[3:0]	local_tx_datak;
-	reg		[31:0]	local_tx_data;
-	reg				local_tx_active;
-	reg				local_tx_skp_inhibit;
-	reg				local_tx_skp_defer;
-
-	reg				scr_mux;
-
 	wire	[3:0]	scr_mux_datak 	= scr_mux ? link_out_datak : local_tx_datak;
 	wire	[31:0]	scr_mux_data 	= scr_mux ? link_out_data : local_tx_data;
 	wire			scr_mux_active 	= scr_mux ? link_out_active : local_tx_active;
@@ -862,29 +874,10 @@ usb3_scramble iu3ss (
 // TRANSMIT
 //
 	// byteswap the outgoing data to the proper order
-	wire	[31:0]	pipe_tx_data_swap	= {	pipe_tx_data[7:0], pipe_tx_data[15:8],
-											pipe_tx_data[23:16], pipe_tx_data[31:24]};
-	wire	[3:0]	pipe_tx_datak_swap	= { pipe_tx_datak[0], pipe_tx_datak[1],
-											pipe_tx_datak[2], pipe_tx_datak[3] };
-	// send processed data from tx scrambler module
-	wire	[31:0]	pipe_tx_data	= send_data;
-	wire	[3:0]	pipe_tx_datak	= send_datak;
-
 	assign			phy_pipe_tx_data	= pipe_tx_data_swap;
 	assign			phy_pipe_tx_datak	= pipe_tx_datak_swap;
 
 //
 // RECEIVE
 //
-	wire	[1:0]	pipe_rx_valid		= phy_pipe_rx_valid;
-	wire	[5:0]	pipe_rx_status		= phy_rx_status;
-	wire	[1:0]	pipe_phy_status		= phy_phy_status;
-	wire	[3:0]	pipe_rx_datak_swap	= phy_pipe_rx_datak;
-	wire	[31:0]	pipe_rx_data_swap	= phy_pipe_rx_data;
-
-	wire	[3:0]	pipe_rx_datak = {	pipe_rx_datak_swap[0], pipe_rx_datak_swap[1],
-										pipe_rx_datak_swap[2], pipe_rx_datak_swap[3] };
-	wire	[31:0]	pipe_rx_data = {	pipe_rx_data_swap[7:0], pipe_rx_data_swap[15:8],
-										pipe_rx_data_swap[23:16], pipe_rx_data_swap[31:24] };
-
 endmodule

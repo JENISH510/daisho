@@ -51,7 +51,6 @@ input	wire	[1:0]	mode
 	reg				ready_in_a;
 	reg				ready_in_b;
 	assign			buf_in_ready 		= 	ptr_in ? ready_in_b : ready_in_a;
-	assign			buf_in_commit_ack	= 	(state_in == ST_IN_COMMIT || state_in == ST_IN_SWAP);
 	
 	reg		[10:0]	len_out_a;
 	reg		[10:0]	len_out_b;
@@ -59,7 +58,6 @@ input	wire	[1:0]	mode
 	reg				hasdata_out_b;
 	assign			buf_out_len			=	ptr_out ? len_out_b : len_out_a;
 	assign			buf_out_hasdata 	= 	ptr_out ? hasdata_out_b : hasdata_out_a;
-	assign			buf_out_arm_ack 	= 	(state_out == ST_OUT_ARM || state_out == ST_OUT_SWAP);
 	
 	parameter [1:0]	EP_MODE_CONTROL		= 2'd0,
 					EP_MODE_ISOCH		= 2'd1,
@@ -78,6 +76,9 @@ input	wire	[1:0]	mode
 	reg		[5:0]	state_out;	
 	parameter [5:0]	ST_OUT_ARM			= 6'd11,
 					ST_OUT_SWAP			= 6'd12;	
+
+	assign			buf_in_commit_ack	= 	(state_in == ST_IN_COMMIT || state_in == ST_IN_SWAP);
+	assign			buf_out_arm_ack 	= 	(state_out == ST_OUT_ARM || state_out == ST_OUT_SWAP);
 	
 always @(posedge local_clk) begin
 
