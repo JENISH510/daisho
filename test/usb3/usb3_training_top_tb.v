@@ -36,6 +36,7 @@ module usb3_training_top_tb;
 	wire [7:0] partner_lfps_bursts;
 	integer cycles;
 	integer training_com_count = 0;
+	integer rx_training_debug_count = 0;
 	reg tseq_seen = 1'b0;
 
 	always #4 phy_pipe_half_clk = ~phy_pipe_half_clk;
@@ -100,6 +101,22 @@ module usb3_training_top_tb;
 
 	always @(posedge phy_pipe_half_clk) begin
 		if (reset_n) begin
+			if (dbg_ltssm_state == 5'd13 &&
+					dut.iu3p.sync_out_active &&
+					rx_training_debug_count < 32) begin
+				$display("RXDBG %0d: raw=%08h/%h valid=%b proc=%08h/%h active=%b aligned=%08h/%h active=%b tsdet=%0d found=%b%b",
+					rx_training_debug_count,
+					dut.iu3p.pipe_rx_data, dut.iu3p.pipe_rx_datak,
+					phy_pipe_rx_valid,
+					dut.iu3p.proc_data, dut.iu3p.proc_datak,
+					dut.iu3p.proc_active,
+					dut.iu3p.sync_out, dut.iu3p.sync_outk,
+					dut.iu3p.sync_out_active,
+					dut.iu3p.tsdet_state,
+					dut.iu3p.set_ts1_found, dut.iu3p.set_ts2_found);
+				rx_training_debug_count = rx_training_debug_count + 1;
+			end
+
 			if (dbg_pipe_state == 6'd40 &&
 					phy_pipe_tx_data == 32'hC017FFBC &&
 					phy_pipe_tx_datak == 4'b0001)
@@ -150,8 +167,10 @@ module usb3_training_top_tb;
 			cycles = cycles + 1;
 		end
 		if (dbg_ltssm_state !== 5'd16 || dbg_pipe_state !== 6'd45)
-			$fatal(1, "Link training did not reach LTSSM U0 and PIPE ST_U0 (LTSSM=%0d PIPE=%0d)",
-				dbg_ltssm_state, dbg_pipe_state);
+			$fatal(1, "Link training did not reach LTSSM U0 and PIPE ST_U0 (LTSSM=%0d PIPE=%0d RXDBG=%0d TS1=%b TS2=%b TSDET=%0d)",
+				dbg_ltssm_state, dbg_pipe_state, rx_training_debug_count,
+				dut.iu3p.ltssm_train_ts1, dut.iu3p.ltssm_train_ts2,
+				dut.iu3p.tsdet_state);
 		if (!tseq_seen)
 			$fatal(1, "PIPE did not transmit the expected TSEQ comma word");
 		if (training_com_count < 8)
