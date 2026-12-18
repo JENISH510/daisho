@@ -19,6 +19,7 @@ vlog -sv -work work +incdir+../../core/usb3 \
 	../../core/usb3/usb3_protocol.v \
 	../../core/usb3/usb3_pipe.v \
 	../../core/usb3/usb3_ltssm.v \
+	../../core/usb3/usb3_training_top.v \
 	../../core/usb3/usb3_top.v \
 	usb3_top_tb.v
 
