@@ -141,6 +141,10 @@ always @(posedge local_clk) begin
 	skr_valid <= raw_valid;
 	
 	if(~reset_n) begin
+		skr_data <= 0;
+		skr_datak <= 0;
+		skr_num <= 0;
+		skr_valid <= 0;
 		err_skp_unexpected <= 0;
 	end
 end
@@ -202,6 +206,12 @@ always @(posedge local_clk) begin
 	
 	if(~reset_n) begin
 		acc_depth <= 0;
+		acc_data <= 0;
+		acc_datak <= 0;
+		coll_data <= 0;
+		coll_datak <= 0;
+		coll_valid <= 0;
+		coll_active <= 0;
 	end
 end
 
@@ -256,6 +266,16 @@ always @(posedge local_clk) begin
 		next_datak <= 4'b0;
 		next_active <= 0;
 	end
+
+	if(~reset_n) begin
+		scr_defer <= 0;
+		ds_align <= 0;
+		ds_delay <= 0;
+		ds_last <= 0;
+		next_data <= 0;
+		next_datak <= 0;
+		next_active <= 0;
+	end
 	
 end
 
@@ -263,9 +283,15 @@ end
 // pipeline data to relax timing
 
 always @(posedge local_clk) begin
-	proc_data <= next_data;
-	proc_datak <= next_datak;
-	proc_active <= next_active;
+	if(~reset_n) begin
+		proc_data <= 0;
+		proc_datak <= 0;
+		proc_active <= 0;
+	end else begin
+		proc_data <= next_data;
+		proc_datak <= next_datak;
+		proc_active <= next_active;
+	end
 end
 
 //
