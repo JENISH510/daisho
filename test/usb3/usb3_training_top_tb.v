@@ -241,7 +241,6 @@ module usb3_phy_partner_model (
 	reg [3:0] startup_delay;
 	reg [1:0] previous_power_down;
 	reg [2:0] training_word;
-	reg [4:0] idle_training_words;
 
 	always @(posedge local_clk or negedge reset_n) begin
 		if (!reset_n) begin
@@ -302,7 +301,6 @@ module usb3_phy_partner_model (
 			phy_pipe_rx_datak <= 4'b0;
 			phy_pipe_rx_valid <= 2'b0;
 			training_word <= 2'd0;
-			idle_training_words <= 5'd0;
 		end else begin
 			case (dbg_ltssm_state)
 				5'd13: begin
@@ -342,36 +340,15 @@ module usb3_phy_partner_model (
 					training_word <= training_word == 3'd3 ? 3'd0 : training_word + 1'b1;
 				end
 				5'd15: begin
-					if (idle_training_words < 5'd16) begin
-						phy_pipe_rx_valid <= 2'b11;
-						case (training_word)
-							3'd0: begin
-								phy_pipe_rx_data <= 32'hBCBCBCBC;
-								phy_pipe_rx_datak <= 4'b1111;
-							end
-							3'd1: begin
-								phy_pipe_rx_data <= 32'h45450800;
-								phy_pipe_rx_datak <= 4'b0000;
-							end
-							default: begin
-								phy_pipe_rx_data <= 32'h45454545;
-								phy_pipe_rx_datak <= 4'b0000;
-							end
-						endcase
-						training_word <= training_word == 3'd3 ? 3'd0 : training_word + 1'b1;
-						idle_training_words <= idle_training_words + 1'b1;
-					end else begin
-						phy_pipe_rx_data <= 32'b0;
-						phy_pipe_rx_datak <= 4'b0;
-						phy_pipe_rx_valid <= 2'b00;
-					end
+					phy_pipe_rx_data <= 32'b0;
+					phy_pipe_rx_datak <= 4'b0;
+					phy_pipe_rx_valid <= 2'b11;
 				end
 				default: begin
 					phy_pipe_rx_data <= 32'b0;
 					phy_pipe_rx_datak <= 4'b0;
 					phy_pipe_rx_valid <= 2'b0;
 					training_word <= 2'd0;
-					idle_training_words <= 5'd0;
 				end
 			endcase
 		end

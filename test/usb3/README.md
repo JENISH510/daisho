@@ -22,11 +22,11 @@ vsim -c -do run_training_questa.do
 
 This focused test uses the same minimal PHY partner behavior as the full-top
 startup and receiver-detection sequence, then models Polling.LFPS bursts,
-TS1/TS2 ordered sets, and a quiet/invalid PIPE receive interval for the final
-idle phase. It checks the LTSSM reaches U0 and PIPE reaches ST_U0, and observes
-representative TSEQ and TS symbols on the DUT's PIPE transmit outputs. This is
-a behavioral digital model, not an analog PHY, USB compliance test, or
-validation of enumeration or payload data.
+TS1/TS2 ordered sets, followed by valid zero-valued PIPE IDLE words for the
+final idle phase. It checks the LTSSM reaches U0 and PIPE reaches ST_U0, and
+observes representative TSEQ and TS symbols on the DUT's PIPE transmit
+outputs. This is a behavioral digital model, not an analog PHY, USB compliance
+test, or validation of enumeration or payload data.
 
 The full-top smoke model does not transmit LFPS bursts or TS ordered sets; it
 only reaches `Polling.LFPS`. The focused training partner exercises an
