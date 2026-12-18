@@ -610,7 +610,7 @@ always @(posedge local_clk) begin
 
 	sync_a_active <= proc_active;
 	sync_b_active <= sync_a_active;
-	sync_out_active <= sync_a_active; // yes, intentional ??!!
+	sync_out_active <= sync_b_active;
 	sync_out <= sync_b;
 	sync_outk <= sync_bk;
 

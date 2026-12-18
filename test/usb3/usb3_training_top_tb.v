@@ -103,6 +103,11 @@ module usb3_training_top_tb;
 		if (reset_n) begin
 			if (dbg_ltssm_state == 5'd13 &&
 					dut.iu3p.sync_out_active &&
+					(^dut.iu3p.sync_out === 1'bx))
+				$fatal(1, "PIPE marked an unknown aligned word active during Polling.Active");
+
+			if (dbg_ltssm_state == 5'd13 &&
+					dut.iu3p.sync_out_active &&
 					rx_training_debug_count < 32) begin
 				$display("RXDBG %0d: raw=%08h/%h valid=%b proc=%08h/%h active=%b aligned=%08h/%h active=%b tsdet=%0d found=%b%b",
 					rx_training_debug_count,
