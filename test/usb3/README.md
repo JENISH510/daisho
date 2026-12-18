@@ -21,12 +21,17 @@ vsim -c -do run_training_questa.do
 ```
 
 This focused test uses the same minimal PHY partner behavior as the full-top
-smoke test. It checks startup through receiver detection to `Polling.LFPS`;
-reaching U0 still requires modeling LFPS and training ordered-set exchanges.
+startup and receiver-detection sequence, then models Polling.LFPS bursts,
+TS1/TS2 ordered sets, and a quiet/invalid PIPE receive interval for the final
+idle phase. It checks the LTSSM reaches U0 and PIPE reaches ST_U0, and observes
+representative TSEQ and TS symbols on the DUT's PIPE transmit outputs. This is
+a behavioral digital model, not an analog PHY, USB compliance test, or
+validation of enumeration or payload data.
 
-The model does not transmit LFPS bursts or TS ordered sets, and does not model a
-USB host/link protocol. Reaching `Polling.LFPS` is not link training; this test
-does not demonstrate U0, enumeration, or a functioning host.
+The full-top smoke model does not transmit LFPS bursts or TS ordered sets; it
+only reaches `Polling.LFPS`. The focused training partner exercises an
+idealized digital exchange, but is not a complete USB host or PHY model and
+does not validate enumeration, payload transfers, or USB compliance.
 
 With Questa `vsim`/`vlog` available on `PATH`, run from the repository root:
 
