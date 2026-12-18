@@ -103,8 +103,22 @@ module usb3_training_top_tb;
 		if (reset_n) begin
 			if (dbg_ltssm_state == 5'd13 &&
 					dut.iu3p.sync_out_active &&
-					(^dut.iu3p.sync_out === 1'bx))
+					(^dut.iu3p.sync_out === 1'bx)) begin
+				$display("XDBG: raw=%08h/%h valid=%b proc=%08h/%h active=%b align=%0d word_align=%0d sync_a=%08h/%h active=%b sync_b=%08h/%h active=%b sync_out=%08h/%h active=%b power=%b",
+					dut.iu3p.pipe_rx_data, dut.iu3p.pipe_rx_datak,
+					phy_pipe_rx_valid,
+					dut.iu3p.proc_data, dut.iu3p.proc_datak,
+					dut.iu3p.proc_active,
+					dut.iu3p.align_state, dut.iu3p.word_rx_align,
+					dut.iu3p.sync_a, dut.iu3p.sync_ak,
+					dut.iu3p.sync_a_active,
+					dut.iu3p.sync_b, dut.iu3p.sync_bk,
+					dut.iu3p.sync_b_active,
+					dut.iu3p.sync_out, dut.iu3p.sync_outk,
+					dut.iu3p.sync_out_active,
+					phy_power_down);
 				$fatal(1, "PIPE marked an unknown aligned word active during Polling.Active");
+			end
 
 			if (dbg_ltssm_state == 5'd13 &&
 					dut.iu3p.sync_out_active &&
