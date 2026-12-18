@@ -193,7 +193,8 @@ module usb3_training_top_tb;
 		$display("PASS: PHY partner completed receiver detection; LTSSM reached Polling.LFPS");
 
 		cycles = 0;
-		while (dbg_ltssm_state !== 5'd16 && cycles < 1000000) begin
+		while ((dbg_ltssm_state !== 5'd16 || dbg_pipe_state !== 6'd45) &&
+				cycles < 1000000) begin
 			@(negedge phy_pipe_half_clk);
 			cycles = cycles + 1;
 		end
