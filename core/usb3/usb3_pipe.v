@@ -809,6 +809,16 @@ always @(posedge local_clk) begin
 		// reset
 		state <= ST_RST_0;
 		align_state <= ALIGN_RESET;
+		word_rx_align <= 0;
+		sync_a <= 0;
+		sync_ak <= 0;
+		sync_a_active <= 0;
+		sync_b <= 0;
+		sync_bk <= 0;
+		sync_b_active <= 0;
+		sync_out <= 0;
+		sync_outk <= 0;
+		sync_out_active <= 0;
 		tsdet_state <= TSDET_RESET;
 		rxdet_state <= RXDET_RESET;
 		pd_state <= PD_RESET;
