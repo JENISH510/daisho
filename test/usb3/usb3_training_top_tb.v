@@ -37,6 +37,7 @@ module usb3_training_top_tb;
 	integer cycles;
 	integer training_com_count = 0;
 	integer rx_training_debug_count = 0;
+	reg [4:0] previous_ltssm_state = 5'h1f;
 	reg tseq_seen = 1'b0;
 
 	always #4 phy_pipe_half_clk = ~phy_pipe_half_clk;
@@ -65,6 +66,17 @@ module usb3_training_top_tb;
 	);
 
 	assign phy_rx_elecidle = partner_rx_elecidle;
+
+	always @(posedge phy_pipe_quarter_clk) begin
+		if (reset_n && dbg_ltssm_state !== previous_ltssm_state) begin
+			$display("LTSSMDBG %0t: ltssm=%0d pipe=%0d tc=%0d tsc=%0d dc=%0d ts1=%b ts2=%b idle_pass=%b",
+				$time, dbg_ltssm_state, dbg_pipe_state,
+				dut.iu3lt.tc, dut.iu3lt.tsc, dut.iu3lt.dc,
+				dut.iu3lt.train_ts1, dut.iu3lt.train_ts2,
+				dut.iu3lt.train_idle_pass);
+			previous_ltssm_state = dbg_ltssm_state;
+		end
+	end
 
 	usb3_training_top dut (
 		.reset_n(reset_n),
